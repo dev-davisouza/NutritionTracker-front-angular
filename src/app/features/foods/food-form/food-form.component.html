@@ -1,0 +1,196 @@
+<div class="min-h-screen bg-light-bg dark:bg-dark-bg transition-colors">
+    <!-- Header -->
+    <div class="bg-white dark:bg-dark-card border-b border-gray-200 dark:border-dark-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex items-center gap-4">
+        <a
+            routerLink="/foods"
+            class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+        >
+            ← Voltar
+        </a>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            {{ isEditing ? 'Editar' : 'Novo' }} Alimento
+        </h1>
+        </div>
+    </div>
+    </div>
+
+    <!-- Conteúdo -->
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <app-card [showHeader]="false">
+        <!-- Loading overlay usando o loadingService -->
+        @if (loadingService.isLoading()) {
+        <div class="flex justify-center items-center py-12">
+            <div
+            class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400"
+            ></div>
+            <span class="ml-3 text-gray-600 dark:text-gray-400">Carregando dados...</span>
+        </div>
+        } @else {
+        <form [formGroup]="foodForm" (ngSubmit)="onSubmit()" class="space-y-6">
+            <!-- Nome do alimento -->
+            <app-input
+            formControlName="name"
+            type="text"
+            label="Nome do Alimento"
+            placeholder="Ex: Arroz branco cozido"
+            icon="🍚"
+            [errorMessage]="getErrorMessage('name')"
+            />
+
+            <!-- Calorias -->
+            <app-input
+            formControlName="kcal"
+            type="number"
+            label="Calorias (por 100g)"
+            placeholder="130"
+            icon="🔥"
+            [errorMessage]="getErrorMessage('kcal')"
+            />
+
+            <!-- ========== MACRONUTRIENTES PRINCIPAIS ========== -->
+            <div class="pt-4 border-t border-gray-200 dark:border-dark-border">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                🏋️ Macronutrientes
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Proteína -->
+                <app-input
+                formControlName="protein"
+                type="number"
+                label="Proteína (g)"
+                placeholder="2.5"
+                icon="🥩"
+                step="0.1"
+                />
+
+                <!-- Carboidrato -->
+                <app-input
+                formControlName="carbs"
+                type="number"
+                label="Carboidrato (g)"
+                placeholder="28.2"
+                icon="🍚"
+                step="0.1"
+                />
+
+                <!-- Gordura Total -->
+                <app-input
+                formControlName="fat"
+                type="number"
+                label="Gordura Total (g)"
+                placeholder="0.3"
+                icon="🫒"
+                step="0.1"
+                />
+
+                <!-- Fibra Alimentar -->
+                <app-input
+                formControlName="fiber"
+                type="number"
+                label="Fibra Alimentar (g)"
+                placeholder="0.4"
+                icon="🌾"
+                step="0.1"
+                />
+            </div>
+            </div>
+
+            <!-- ========== OUTROS NUTRIENTES ========== -->
+            <div class="pt-4 border-t border-gray-200 dark:border-dark-border">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                🧪 Outros Nutrientes
+                </h3>
+                <span class="text-sm text-gray-500 dark:text-gray-400">
+                Vitaminas, Minerais, etc.
+                </span>
+            </div>
+
+            <!-- Select de busca e botão adicionar -->
+            <div class="flex gap-2 mb-4">
+                <select
+                #nutrientSelect
+                class="flex-1 rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-3 py-2"
+                >
+                <option value="">Selecione um nutriente...</option>
+                @for (nutrient of availableNutrients; track nutrient.id) {
+                    <option [value]="nutrient.id">
+                    {{ nutrient.name }} ({{ nutrient.unit }})
+                    </option>
+                }
+                </select>
+
+                <button
+                type="button"
+                (click)="addNutrientFromSelect(nutrientSelect)"
+                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium text-sm"
+                >
+                +
+                </button>
+            </div>
+
+            <!-- Lista de outros nutrientes adicionados -->
+            <div formArrayName="otherNutrients" class="space-y-3">
+                @for (nutrientGroup of otherNutrients.controls; track $index) {
+                <div
+                    [formGroupName]="$index"
+                    class="flex gap-3 items-start p-3 bg-gray-50 dark:bg-dark-hover rounded-lg"
+                >
+                    <div class="flex-1">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        {{ getNutrientName(nutrientGroup.get('nutrientId')?.value) }}
+                    </span>
+                    <span class="text-xs text-gray-500 dark:text-gray-400 ml-2">
+                        ({{ getNutrientUnit(nutrientGroup.get('nutrientId')?.value) }})
+                    </span>
+                    </div>
+
+                    <div class="w-32">
+                    <input
+                        type="number"
+                        formControlName="amount"
+                        placeholder="Quantidade"
+                        step="0.01"
+                        class="w-full rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-3 py-2 text-sm"
+                    />
+                    </div>
+
+                    <button
+                    type="button"
+                    (click)="removeOtherNutrient($index)"
+                    class="text-red-500 hover:text-red-700 px-2"
+                    >
+                    ✕
+                    </button>
+                </div>
+                }
+            </div>
+
+            @if (otherNutrients.length === 0) {
+                <p class="text-center text-gray-500 dark:text-gray-400 text-sm py-4">
+                Nenhum nutriente adicional adicionado
+                </p>
+            }
+            </div>
+
+            <!-- Botões de ação -->
+            <div class="flex gap-3 pt-4 border-t border-gray-200 dark:border-dark-border">
+            <form-submit-btn
+                [disabled]="foodForm.invalid || loadingService.isLoading()"
+                [fullWidth]="false"
+            >
+                {{ isEditing ? 'Atualizar' : 'Salvar' }}
+            </form-submit-btn>
+
+            <std-button routerLink="/foods" color="gray" variant="outline">
+                Cancelar
+            </std-button>
+            </div>
+        </form>
+        }
+    </app-card>
+    </div>
+</div>

@@ -1,0 +1,223 @@
+/* src/app/features/dashboard/dashboard.component.css */
+
+/* ========== SKELETON LOADERS ========== */
+.skeleton-bar {
+  width: 100%;
+  background-color: #e5e7eb; /* gray-200 */
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.dark .skeleton-bar {
+  background-color: #374151; /* gray-700 */
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.skeleton-bar-1 {
+  height: 40px;
+}
+.skeleton-bar-2 {
+  height: 50px;
+}
+.skeleton-bar-3 {
+  height: 60px;
+}
+.skeleton-bar-4 {
+  height: 70px;
+}
+.skeleton-bar-5 {
+  height: 80px;
+}
+.skeleton-bar-6 {
+  height: 90px;
+}
+.skeleton-bar-7 {
+  height: 100px;
+}
+
+/* Classe dinâmica para as barras do gráfico */
+.chart-bar {
+  width: 100%;
+  background-color: #3b82f6; /* blue-500 */
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+  transition: all 150ms;
+  cursor: pointer;
+}
+
+.dark .chart-bar {
+  background-color: #60a5fa; /* blue-400 */
+}
+
+.chart-bar:hover {
+  background-color: #2563eb; /* blue-600 */
+}
+
+.dark .chart-bar:hover {
+  background-color: #3b82f6; /* blue-500 */
+}
+
+/* Container do gráfico */
+.chart-container {
+  height: 12rem; /* 48 * 0.25rem = 12rem */
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* Tooltip do gráfico */
+.chart-tooltip {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  background-color: #111827; /* gray-900 */
+  color: white;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.dark .chart-tooltip {
+  background-color: white;
+  color: #111827;
+}
+
+.group:hover .chart-tooltip {
+  display: block;
+}
+
+/* ========== CARD SKELETONS ========== */
+.meal-skeleton {
+  background-color: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  padding: 1.25rem;
+  border: 1px solid #f3f4f6; /* gray-100 */
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.dark .meal-skeleton {
+  background-color: #1a1a1a; /* dark-card */
+  border-color: #333333; /* dark-border */
+}
+
+.meal-skeleton-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background-color: #e5e7eb; /* gray-200 */
+}
+
+.dark .meal-skeleton-icon {
+  background-color: #374151; /* gray-700 */
+}
+
+.meal-skeleton-line {
+  background-color: #e5e7eb; /* gray-200 */
+  border-radius: 0.25rem;
+}
+
+.dark .meal-skeleton-line {
+  background-color: #374151; /* gray-700 */
+}
+
+.meal-skeleton-line-sm {
+  height: 0.75rem;
+}
+.meal-skeleton-line-md {
+  height: 1rem;
+}
+.meal-skeleton-line-lg {
+  height: 1.5rem;
+}
+
+/* ========== STATS CARDS ========== */
+.stat-skeleton {
+  background-color: white;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.dark .stat-skeleton {
+  background-color: #1a1a1a; /* dark-card */
+}
+
+.stat-skeleton-title {
+  height: 1rem;
+  width: 5rem;
+  background-color: #e5e7eb; /* gray-200 */
+  border-radius: 0.25rem;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 0.5rem;
+}
+
+.dark .stat-skeleton-title {
+  background-color: #374151; /* gray-700 */
+}
+
+.stat-skeleton-value {
+  height: 1.5rem;
+  width: 3rem;
+  background-color: #e5e7eb; /* gray-200 */
+  border-radius: 0.25rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.dark .stat-skeleton-value {
+  background-color: #374151; /* gray-700 */
+}
+
+/* ========== PROGRESS BAR ========== */
+.progress-bar {
+  background-color: #22c55e; /* green-600 */
+  height: 0.5rem;
+  border-radius: 9999px;
+  transition: all 500ms;
+}
+
+.dark .progress-bar {
+  background-color: #4ade80; /* green-400 */
+}
+
+.progress-bar-bg {
+  width: 100%;
+  background-color: #e5e7eb; /* gray-200 */
+  border-radius: 9999px;
+  height: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.dark .progress-bar-bg {
+  background-color: #252525; /* dark-hover */
+}
+
+/* ========== WEIGHT CARD ========== */
+.weight-positive {
+  color: #ef4444; /* red-500 */
+}
+
+.weight-negative {
+  color: #22c55e; /* green-500 */
+}

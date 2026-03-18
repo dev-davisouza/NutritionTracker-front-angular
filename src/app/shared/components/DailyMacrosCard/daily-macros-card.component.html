@@ -1,0 +1,264 @@
+<!-- src/app/shared/components/DailyMacrosCard/daily-macros-card.component.html -->
+
+<!-- Cards de Metas Diárias -->
+<div class="mb-{{ marginBottom }}">
+  @if (useCard) {
+    <app-card [showHeader]="false">
+      <div class="px-{{ paddingX }} py-{{ paddingY }}">
+        @if (showTitle) {
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+            {{ title }}
+          </h2>
+        }
+
+        <!-- BADGE DA FÓRMULA MIFFLIN-ST JEOR -->
+        @if (showFormula && calorieAdjustment) {
+          <div class="mb-3">
+            <div
+              class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
+              [attr.title]="getFormulaText()"
+            >
+              <span class="text-sm">🧮</span>
+              <span>{{ getFormulaText() }}</span>
+            </div>
+          </div>
+        }
+
+        <!-- BADGE DE STATUS SIMPLIFICADO (APENAS X VERMELHO + MINI-BADGE DE MANUTENÇÃO) -->
+        <div class="mb-4 relative min-h-[60px]">
+          <!-- X vermelho sobre a manutenção (quando em déficit/superávit) -->
+          @if (calorieAdjustment && calorieAdjustment.type !== 'maintenance') {
+            <div class="absolute -top-2 -right-2 z-20">
+              <div class="relative">
+                <span
+                  class="absolute text-red-600 dark:text-red-400 text-3xl font-bold opacity-60"
+                  style="transform: rotate(15deg)"
+                  >✕</span
+                >
+                <span
+                  class="absolute text-white text-xs font-bold bg-red-600 rounded-full w-5 h-5 flex items-center justify-center -top-1 -right-1 animate-pulse"
+                >
+                  {{ calorieAdjustment.type === 'deficit' ? '-' : '+'
+                  }}{{ Math.abs(calorieAdjustment.difference) }}
+                </span>
+              </div>
+            </div>
+          }
+
+          <!-- Mini-badge com as calorias de manutenção -->
+          @if (calorieAdjustment) {
+            <div class="flex justify-start">
+              <span
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700"
+              >
+                <span>⚖️ Manutenção:</span>
+                <span class="font-bold">{{ calorieAdjustment.maintenanceCalories }} kcal</span>
+              </span>
+            </div>
+          }
+        </div>
+
+        <!-- Cards de macros (AGORA USANDO OS VALORES AJUSTADOS) -->
+        <div class="grid grid-cols-2 md:grid-cols-{{ columns }} gap-4">
+          <!-- Calorias (AJUSTADAS) -->
+          @if (showCalories && calorieAdjustment) {
+            <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4 text-center relative group">
+              <span class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                {{ calorieAdjustment.adjustedCalories }}
+              </span>
+              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Calorias</p>
+            </div>
+          } @else if (showCalories) {
+            <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4 text-center relative group">
+              <span class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                {{ macros.dailyCalorieGoal ?? 0 }}
+              </span>
+              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Calorias</p>
+            </div>
+          }
+
+          <!-- Proteínas -->
+          @if (showProtein) {
+            <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4 text-center">
+              <span class="text-2xl font-bold text-green-600 dark:text-green-400">
+                {{ macros.proteinGoal ?? 0 }}g
+              </span>
+              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Proteínas</p>
+            </div>
+          }
+
+          <!-- Carboidratos -->
+          @if (showCarbs) {
+            <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4 text-center">
+              <span class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+                {{ macros.carbGoal ?? 0 }}g
+              </span>
+              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Carboidratos</p>
+            </div>
+          }
+
+          <!-- Gorduras -->
+          @if (showFat) {
+            <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4 text-center">
+              <span class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                {{ macros.fatGoal ?? 0 }}g
+              </span>
+              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Gorduras</p>
+            </div>
+          }
+        </div>
+
+        <!-- RESUMO RÁPIDO - AGORA SEMPRE VISÍVEL (DÉFICIT/SUPERÁVIT/MANUTENÇÃO) -->
+        @if (showAdjustmentSummary && calorieAdjustment) {
+          <div class="mt-4 p-3 rounded-lg text-sm" [class]="getAdjustmentSummaryClass()">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">{{ getAdjustmentIcon() }}</span>
+              <div>
+                <p class="font-medium">
+                  {{ getAdjustmentSummaryText() }}
+                </p>
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (showDisclaimer) {
+          <div class="mt-6 p-4 bg-gray-50 dark:bg-dark-hover rounded-lg">
+            <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-2">
+              <span class="text-lg">⚡</span>
+              {{ disclaimerText }}
+            </p>
+          </div>
+        }
+      </div>
+    </app-card>
+  } @else {
+    <!-- Versão sem Card -->
+    <div
+      class="bg-white dark:bg-dark-card rounded-xl shadow-md p-6 border border-gray-100 dark:border-dark-border"
+    >
+      @if (showTitle) {
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+          {{ title }}
+        </h2>
+      }
+
+      <!-- BADGE DA FÓRMULA MIFFLIN-ST JEOR -->
+      @if (showFormula && calorieAdjustment) {
+        <div class="mb-3">
+          <div
+            class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
+            [attr.title]="getFormulaText()"
+          >
+            <span class="text-sm">🧮</span>
+            <span>{{ getFormulaText() }}</span>
+          </div>
+        </div>
+      }
+
+      <!-- BADGE DE STATUS SIMPLIFICADO (APENAS X VERMELHO + MINI-BADGE DE MANUTENÇÃO) -->
+      <div class="mb-4 relative min-h-[60px]">
+        <!-- X vermelho sobre a manutenção (quando em déficit/superávit) -->
+        @if (calorieAdjustment && calorieAdjustment.type !== 'maintenance') {
+          <div class="absolute -top-2 -right-2 z-20">
+            <div class="relative">
+              <span
+                class="absolute text-red-600 dark:text-red-400 text-3xl font-bold opacity-60"
+                style="transform: rotate(15deg)"
+                >✕</span
+              >
+              <span
+                class="absolute text-white text-xs font-bold bg-red-600 rounded-full w-5 h-5 flex items-center justify-center -top-1 -right-1 animate-pulse"
+              >
+                {{ calorieAdjustment.type === 'deficit' ? '-' : '+'
+                }}{{ Math.abs(calorieAdjustment.difference) }}
+              </span>
+            </div>
+          </div>
+        }
+
+        <!-- Mini-badge com as calorias de manutenção -->
+        @if (calorieAdjustment) {
+          <div class="flex justify-start">
+            <span
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700"
+            >
+              <span>⚖️ Manutenção:</span>
+              <span class="font-bold">{{ calorieAdjustment.maintenanceCalories }} kcal</span>
+            </span>
+          </div>
+        }
+      </div>
+
+      <!-- Cards de macros (AGORA USANDO OS VALORES AJUSTADOS) -->
+      <div class="grid grid-cols-2 md:grid-cols-{{ columns }} gap-4">
+        <!-- Calorias (AJUSTADAS) -->
+        @if (showCalories && calorieAdjustment) {
+          <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4 text-center">
+            <span class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              {{ calorieAdjustment.adjustedCalories }}
+            </span>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Calorias</p>
+          </div>
+        } @else if (showCalories) {
+          <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4 text-center">
+            <span class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              {{ macros.dailyCalorieGoal ?? 0 }}
+            </span>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Calorias</p>
+          </div>
+        }
+
+        @if (showProtein) {
+          <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4 text-center">
+            <span class="text-2xl font-bold text-green-600 dark:text-green-400">
+              {{ macros.proteinGoal ?? 0 }}g
+            </span>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Proteínas</p>
+          </div>
+        }
+
+        @if (showCarbs) {
+          <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4 text-center">
+            <span class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+              {{ macros.carbGoal ?? 0 }}g
+            </span>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Carboidratos</p>
+          </div>
+        }
+
+        @if (showFat) {
+          <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4 text-center">
+            <span class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+              {{ macros.fatGoal ?? 0 }}g
+            </span>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Gorduras</p>
+          </div>
+        }
+      </div>
+
+      <!-- RESUMO RÁPIDO - AGORA SEMPRE VISÍVEL (DÉFICIT/SUPERÁVIT/MANUTENÇÃO) -->
+      @if (showAdjustmentSummary && calorieAdjustment) {
+        <div class="mt-4 p-3 rounded-lg text-sm" [class]="getAdjustmentSummaryClass()">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">{{ getAdjustmentIcon() }}</span>
+            <div>
+              <p class="font-medium">
+                {{ getAdjustmentSummaryText() }}
+              </p>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (showDisclaimer) {
+        <div class="mt-6 p-4 bg-gray-50 dark:bg-dark-hover rounded-lg">
+          <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-2">
+            <span class="text-lg">⚡</span>
+            {{ disclaimerText }}
+          </p>
+        </div>
+      }
+    </div>
+  }
+</div>

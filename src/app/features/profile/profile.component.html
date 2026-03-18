@@ -1,0 +1,271 @@
+<!-- src/app/features/profile/profile.component.html -->
+<div class="min-h-screen bg-light-bg dark:bg-dark-bg transition-colors">
+  <!-- Header -->
+  <div class="bg-white dark:bg-dark-card border-b border-gray-200 dark:border-dark-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">👤 Meu Perfil</h1>
+          <p class="text-gray-600 dark:text-gray-400 mt-1">
+            Gerencie suas informações pessoais e configurações
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteúdo -->
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    @if (loadingService.isLoading()) {
+      <div class="flex justify-center items-center py-16">
+        <div
+          class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400"
+        ></div>
+      </div>
+    } @else {
+      <div class="flex flex-col gap-8">
+        <!-- Card de Informações Pessoais -->
+        <app-card [showHeader]="false">
+          <div class="flex items-center gap-4 mb-6">
+            <div
+              class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center text-3xl"
+            >
+              {{ user?.fullName?.charAt(0) || 'U' }}
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+                {{ user?.fullName }}
+              </h2>
+              <p class="text-gray-600 dark:text-gray-400">&#64;{{ user?.username }}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <span class="text-gray-500 dark:text-gray-400">Email:</span>
+              <span class="ml-2 font-medium text-gray-900 dark:text-white">{{ user?.email }}</span>
+            </div>
+            <div>
+              <span class="text-gray-500 dark:text-gray-400">Membro desde:</span>
+              <span class="ml-2 font-medium text-gray-900 dark:text-white">{{
+                user?.createdAt | date: 'dd/MM/yyyy'
+              }}</span>
+            </div>
+          </div>
+        </app-card>
+
+        <!-- Card de Dados Físicos -->
+        <app-card [showHeader]="false">
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">📊 Dados Físicos</h2>
+
+          <form [formGroup]="physicalForm" (ngSubmit)="updatePhysicalData()" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <app-input
+                formControlName="height"
+                type="number"
+                label="Altura (cm)"
+                placeholder="175"
+                icon="📏"
+                [errorMessage]="getPhysicalErrorMessage('height')"
+              />
+
+              <app-input
+                formControlName="weight"
+                type="number"
+                label="Peso (kg)"
+                placeholder="70.5"
+                icon="⚖️"
+                [errorMessage]="getPhysicalErrorMessage('weight')"
+              />
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Data de Nascimento
+                </label>
+                <input
+                  title="Data de Nascimento"
+                  type="date"
+                  formControlName="birthDate"
+                  class="w-full rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Gênero
+                </label>
+                <select
+                  title="Selecione seu gênero"
+                  formControlName="gender"
+                  class="w-full rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="">Selecione...</option>
+                  <option value="MALE">Masculino</option>
+                  <option value="FEMALE">Feminino</option>
+                  <option value="OTHER">Outro</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Nível de Atividade
+                </label>
+                <select
+                  title="Selecione seu nível de atividade física"
+                  formControlName="activityLevel"
+                  class="w-full rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="SEDENTARY">🪑 Sedentário (pouco ou nenhum exercício)</option>
+                  <option value="LIGHTLY_ACTIVE">
+                    🚶 Levemente ativo (exercício leve 1-3x/semana)
+                  </option>
+                  <option value="MODERATELY_ACTIVE">
+                    🏃 Moderadamente ativo (exercício moderado 3-5x/semana)
+                  </option>
+                  <option value="VERY_ACTIVE">
+                    💪 Muito ativo (exercício intenso 6-7x/semana)
+                  </option>
+                  <option value="EXTRA_ACTIVE">
+                    ⚡ Extra ativo (exercício muito intenso ou trabalho físico)
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-4 border-t border-gray-100 dark:border-dark-border">
+              <form-submit-btn
+                [disabled]="physicalForm.invalid || physicalForm.pristine"
+                [fullWidth]="false"
+              >
+                Atualizar Dados
+              </form-submit-btn>
+            </div>
+          </form>
+
+          @if (imc) {
+            <div class="mt-8 p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+              <h3 class="font-medium text-gray-900 dark:text-white mb-3">Seu IMC Atual</h3>
+              <div class="flex flex-wrap items-end gap-4">
+                <div>
+                  <span class="text-4xl font-bold text-blue-600 dark:text-blue-400">{{ imc }}</span>
+                  <span class="text-gray-600 dark:text-gray-400 ml-1">kg/m²</span>
+                </div>
+                <div>
+                  <span class="px-4 py-1.5 rounded-full text-sm font-medium" [class]="imcClass">
+                    {{ imcCategory }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          }
+        </app-card>
+
+        <!-- ✅ Card de Metas Diárias - USANDO O COMPONENTE PRONTO -->
+        <daily-macros-card
+          [macros]="macroGoals"
+          [useCard]="true"
+          [paddingX]="6"
+          [paddingY]="6"
+          [showDisclaimer]="true"
+          [showFormula]="true"
+          [showAdjustmentSummary]="true"
+          [userId]="user?.id"
+          disclaimerText="Suas metas são calculadas automaticamente com base nos seus dados físicos, nível de atividade e meta definida, seguindo o padrão Higher Carb (30/20/50)."
+        />
+
+        <!-- Card de Segurança -->
+        <app-card [showHeader]="false">
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">🔒 Segurança</h2>
+
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Email
+              </label>
+              <div class="flex gap-3">
+                <input
+                  title="email"
+                  type="email"
+                  [value]="user?.email"
+                  disabled
+                  class="flex-1 rounded-lg border border-gray-300 dark:border-dark-border bg-gray-100 dark:bg-dark-hover text-gray-600 dark:text-gray-400 px-4 py-3"
+                />
+                <std-button color="gray" size="sm" (click)="showEmailDialog = true">
+                  Alterar
+                </std-button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Senha
+              </label>
+              <div class="flex gap-3">
+                <input
+                  title="senha"
+                  type="password"
+                  value="********"
+                  disabled
+                  class="flex-1 rounded-lg border border-gray-300 dark:border-dark-border bg-gray-100 dark:bg-dark-hover text-gray-600 dark:text-gray-400 px-4 py-3"
+                />
+                <std-button color="gray" size="sm" (click)="showPasswordDialog = true">
+                  Alterar
+                </std-button>
+              </div>
+            </div>
+          </div>
+        </app-card>
+
+        <!-- Card de Preferências -->
+        <app-card [showHeader]="false">
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">⚙️ Preferências</h2>
+
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 class="font-medium text-gray-900 dark:text-white">Unidade de Peso</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">kg / lb</p>
+              </div>
+              <select
+                title="Selecione Kg ou Lb"
+                class="rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card px-4 py-2 w-full sm:w-auto"
+              >
+                <option value="kg">Quilogramas (kg)</option>
+                <option value="lb">Libras (lb)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 class="font-medium text-gray-900 dark:text-white">Idioma</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Português / English</p>
+              </div>
+              <select
+                title="Selecione idioma"
+                class="rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card px-4 py-2 w-full sm:w-auto"
+              >
+                <option value="pt">Português</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 class="font-medium text-gray-900 dark:text-white">Notificações</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                  Receber lembretes de refeições
+                </p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input title="Marque esta opção" type="checkbox" class="sr-only peer" checked />
+                <div
+                  class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"
+                ></div>
+              </label>
+            </div>
+          </div>
+        </app-card>
+      </div>
+    }
+  </div>
+</div>

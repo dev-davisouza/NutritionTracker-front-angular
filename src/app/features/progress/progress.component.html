@@ -1,0 +1,451 @@
+<!-- src/app/features/progress/progress.component.html -->
+<div class="min-h-screen bg-light-bg dark:bg-dark-bg transition-colors">
+  <!-- Header -->
+  <div class="bg-white dark:bg-dark-card border-b border-gray-200 dark:border-dark-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">📊 Meu Progresso</h1>
+          <p class="text-gray-600 dark:text-gray-400 mt-1">Acompanhe sua evolução e metas</p>
+        </div>
+
+        <div class="flex gap-3">
+          <std-button routerLink="/progress/logs/new" color="blue" size="md">
+            + Registrar Peso
+          </std-button>
+
+          <!-- Botão Definir Meta ainda disponível (opcional) -->
+          @if (!hasActiveGoal) {
+            <std-button (click)="openCreateGoalModal()" color="green" size="md">
+              🎯 Definir Meta
+            </std-button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteúdo -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    @if (loadingService.isLoading()) {
+      <div class="flex justify-center items-center py-16">
+        <div
+          class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400"
+        ></div>
+      </div>
+    } @else {
+      <!-- Banner informativo quando não tem meta (agora opcional, já que o modal abre automaticamente) -->
+      @if (!hasActiveGoal && !showGoalModal) {
+        <div
+          class="mb-8 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div
+                class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center text-2xl shrink-0"
+              >
+                🏋️
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-1">
+                  Comece definindo sua meta!
+                </h2>
+                <p class="text-gray-600 dark:text-gray-400">
+                  Uma meta bem definida é o primeiro passo para o sucesso.
+                </p>
+              </div>
+            </div>
+            <std-button (click)="openCreateGoalModal()" color="blue" size="md" class="shrink-0">
+              Criar Meta Agora
+            </std-button>
+          </div>
+        </div>
+      }
+
+      <!-- Meta Ativa (quando existe) -->
+      @if (activeGoal) {
+        <div class="mb-10">
+          <app-card [showHeader]="false">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">{{ getGoalIcon(activeGoal.type) }}</span>
+                  <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+                    {{ getGoalLabel(activeGoal.type) }}
+                  </h2>
+                </div>
+
+                <div class="flex flex-wrap gap-4">
+                  <div>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">Início:</span>
+                    <span class="ml-2 font-medium text-gray-900 dark:text-white">
+                      {{ activeGoal.startDate | date: 'dd/MM/yyyy' }}
+                    </span>
+                  </div>
+
+                  @if (activeGoal.targetDate) {
+                    <div>
+                      <span class="text-sm text-gray-500 dark:text-gray-400">Meta:</span>
+                      <span class="ml-2 font-medium text-gray-900 dark:text-white">
+                        {{ activeGoal.targetDate | date: 'dd/MM/yyyy' }}
+                      </span>
+                    </div>
+                  }
+
+                  <div>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">Peso inicial:</span>
+                    <span class="ml-2 font-medium text-gray-900 dark:text-white">
+                      {{ activeGoal.startingWeight }} kg
+                    </span>
+                  </div>
+
+                  <div>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">Peso alvo:</span>
+                    <span class="ml-2 font-medium text-gray-900 dark:text-white">
+                      {{ activeGoal.targetWeight }} kg
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <std-button
+                [routerLink]="['/progress/goals', activeGoal.id.toString(), 'edit']"
+                color="gray"
+                size="sm"
+              >
+                Editar Meta
+              </std-button>
+            </div>
+          </app-card>
+        </div>
+      }
+
+      <!-- Cards de Resumo (mesmo sem meta) -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-10">
+        <!-- Peso Atual -->
+        <div
+          class="bg-white dark:bg-dark-card rounded-xl shadow-md p-5 border border-gray-100 dark:border-dark-border"
+        >
+          <div class="flex items-center gap-3 mb-2">
+            <div
+              class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-xl"
+            >
+              ⚖️
+            </div>
+            <h3 class="font-medium text-gray-700 dark:text-gray-300">Peso Atual</h3>
+          </div>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+            {{ latestWeight || '---' }} kg
+          </p>
+          @if (!user?.weight) {
+            <p class="text-xs text-yellow-600 dark:text-yellow-400 mt-1">⚠️ Peso não cadastrado</p>
+          }
+        </div>
+
+        <!-- IMC -->
+        <div
+          class="bg-white dark:bg-dark-card rounded-xl shadow-md p-5 border border-gray-100 dark:border-dark-border"
+        >
+          <div class="flex items-center gap-3 mb-2">
+            <div
+              class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center text-xl"
+            >
+              📏
+            </div>
+            <h3 class="font-medium text-gray-700 dark:text-gray-300">IMC</h3>
+          </div>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+            {{ bmi || '---' }}
+          </p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">{{ bmiCategory }}</p>
+          @if (!user?.height || !user?.weight) {
+            <p class="text-xs text-yellow-600 dark:text-yellow-400 mt-1">
+              ⚠️ Altura ou peso não cadastrados
+            </p>
+          }
+        </div>
+
+        <!-- Dias Registrados -->
+        <div
+          class="bg-white dark:bg-dark-card rounded-xl shadow-md p-5 border border-gray-100 dark:border-dark-border"
+        >
+          <div class="flex items-center gap-3 mb-2">
+            <div
+              class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center text-xl"
+            >
+              📅
+            </div>
+            <h3 class="font-medium text-gray-700 dark:text-gray-300">Registros</h3>
+          </div>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ logs.length }}</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">dias acompanhados</p>
+        </div>
+
+        <!-- Média Calórica -->
+        <div
+          class="bg-white dark:bg-dark-card rounded-xl shadow-md p-5 border border-gray-100 dark:border-dark-border"
+        >
+          <div class="flex items-center gap-3 mb-2">
+            <div
+              class="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center text-xl"
+            >
+              🔥
+            </div>
+            <h3 class="font-medium text-gray-700 dark:text-gray-300">Média Diária</h3>
+          </div>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+            {{ averageCalories || '---' }}
+          </p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">calorias/dia</p>
+        </div>
+      </div>
+
+      <!-- Cards de Metas Diárias (sempre mostrados) -->
+      <daily-macros-card
+        [macros]="macroGoals"
+        [useCard]="false"
+        [showDisclaimer]="false"
+        [marginBottom]="10"
+        [userId]="userId"
+      />
+
+      <!-- Gráfico de Progresso (usando o componente compartilhado) -->
+      <div class="mb-10">
+        <app-weight-chart
+          [data]="logs"
+          title="Evolução do Peso"
+          [showPeriodSelector]="true"
+          [showStats]="true"
+          [showAllOption]="true"
+          [showAddButton]="true"
+          [showCalories]="true"
+          [height]="256"
+          [isLoading]="loadingService.isLoading()"
+          emptyMessage="Nenhum registro de peso encontrado"
+          addButtonLink="/progress/logs/new"
+          addButtonText="Registrar Peso"
+          (periodChange)="onChartPeriodChange($event)"
+        />
+      </div>
+
+      <!-- Histórico de Registros -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white">Histórico de Registros</h2>
+          <std-button routerLink="/progress/logs" color="gray" size="sm" variant="outline">
+            Ver Todos
+          </std-button>
+        </div>
+
+        @if (recentLogs.length > 0) {
+          <div class="bg-white dark:bg-dark-card rounded-xl shadow-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-dark-hover">
+                  <tr>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    >
+                      Data
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    >
+                      Peso (kg)
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    >
+                      Variação
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    >
+                      Calorias
+                    </th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    >
+                      Água (ml)
+                    </th>
+                    <th
+                      class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    >
+                      Ações
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-dark-border">
+                  @for (log of recentLogs; track log.id) {
+                    <tr class="hover:bg-gray-50 dark:hover:bg-dark-hover transition">
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                        {{ log.logDate | date: 'dd/MM/yyyy' }}
+                      </td>
+                      <td
+                        class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
+                      >
+                        {{ log.weight }} kg
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        @if (getWeightChange(log) !== 0) {
+                          <span
+                            [class.text-green-600]="getWeightChange(log) < 0"
+                            [class.text-red-600]="getWeightChange(log) > 0"
+                            class="flex items-center gap-1"
+                          >
+                            {{ getWeightChange(log) > 0 ? '▲' : '▼' }}
+                            {{ Math.abs(getWeightChange(log)) }} kg
+                          </span>
+                        } @else {
+                          <span class="text-gray-400">—</span>
+                        }
+                      </td>
+                      <td
+                        class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400"
+                      >
+                        {{ log.totalCaloriesConsumed || 0 }}
+                      </td>
+                      <td
+                        class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400"
+                      >
+                        {{ log.waterIntake || 0 }}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
+                        <button
+                          (click)="editLog(log)"
+                          class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 mr-3"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          (click)="deleteLog(log)"
+                          class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300"
+                        >
+                          Excluir
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        } @else {
+          <div class="text-center py-8 bg-white dark:bg-dark-card rounded-xl">
+            <p class="text-gray-500 dark:text-gray-400">Nenhum registro encontrado</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- MODAL PARA CRIAR META - Abre automaticamente quando não tem meta -->
+<app-modal
+  [isOpen]="showGoalModal"
+  title="🏋️ Vamos começar? Crie sua primeira meta!"
+  confirmText="Criar Meta"
+  cancelText="Agora não"
+  (onClose)="closeGoalModal()"
+  (onConfirm)="goToCreateGoal()"
+>
+  <div class="space-y-4">
+    <div class="flex items-center gap-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+      <span class="text-4xl">🎯</span>
+      <p class="text-gray-700 dark:text-gray-300">
+        Você ainda não tem uma meta definida.
+        <span class="font-semibold">Que tal criar uma agora?</span>
+      </p>
+    </div>
+
+    <div class="space-y-2">
+      <p class="text-sm text-gray-600 dark:text-gray-400 font-medium">Com uma meta você pode:</p>
+      <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+        <li class="flex items-center gap-2">
+          <span class="text-green-500">✅</span>
+          Acompanhar seu progresso de perto
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="text-green-500">✅</span>
+          Receber estimativas de quando vai alcançar seu objetivo
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="text-green-500">✅</span>
+          Manter o foco e a motivação
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="text-green-500">✅</span>
+          Visualizar gráficos de evolução personalizados
+        </li>
+      </ul>
+    </div>
+
+    <p class="text-xs text-gray-500 dark:text-gray-500 mt-4">
+      Você pode definir sua meta de perda de peso, ganho muscular ou manutenção. É rápido e fácil!
+    </p>
+  </div>
+</app-modal>
+
+<!-- MODAL PARA COMPLETAR DADOS DO PERFIL -->
+<app-modal
+  [isOpen]="showProfileModal"
+  title="👤 Complete seu perfil para melhores recomendações!"
+  confirmText="Ir para Perfil"
+  cancelText="Agora não"
+  (onClose)="closeProfileModal()"
+  (onConfirm)="goToProfile()"
+>
+  <div class="space-y-4">
+    <div class="flex items-center gap-4 p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+      <span class="text-4xl">⚠️</span>
+      <p class="text-gray-700 dark:text-gray-300">
+        Seu perfil está incompleto. Para calcularmos seu IMC e metas com precisão, precisamos de
+        alguns dados.
+      </p>
+    </div>
+
+    <div class="space-y-3">
+      <p class="text-sm text-gray-600 dark:text-gray-400 font-medium">Dados faltantes:</p>
+
+      @if (missingFields.length > 0) {
+        <ul class="space-y-2">
+          @for (field of missingFields; track field.name) {
+            <li class="flex items-center gap-2 text-sm">
+              <span class="text-red-500">❌</span>
+              <span class="text-gray-600 dark:text-gray-400">{{ field.label }}</span>
+              @if (field.description) {
+                <span class="text-xs text-gray-400 dark:text-gray-500"
+                  >({{ field.description }})</span
+                >
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+        <p class="text-sm text-gray-600 dark:text-gray-400">
+          <span class="font-semibold">✨ Completando seu perfil você ganha:</span>
+        </p>
+        <ul class="mt-2 space-y-1 text-sm text-gray-600 dark:text-gray-400">
+          <li class="flex items-center gap-2">
+            <span class="text-green-500">📊</span>
+            Cálculo preciso do IMC
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="text-green-500">🎯</span>
+            Metas calóricas personalizadas
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="text-green-500">📈</span>
+            Análise mais precisa do progresso
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="text-xs text-gray-500 dark:text-gray-500 mt-4">
+      Leva menos de 1 minuto e fará toda diferença na sua jornada!
+    </p>
+  </div>
+</app-modal>

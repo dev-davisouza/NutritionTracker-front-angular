@@ -1,0 +1,321 @@
+<div
+  class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-dark-bg dark:to-dark-bg/95 flex items-center justify-center p-4 transition-colors"
+>
+  <div class="max-w-md w-full">
+    <!-- Card Principal -->
+    <app-card>
+      <!-- Card Header -->
+      <div card-header>
+        <h2 class="text-2xl font-bold text-white">🍎 Nutrition Tracker</h2>
+        <p class="text-blue-100 dark:text-blue-200 mt-1">Crie sua conta gratuita</p>
+      </div>
+
+      <!-- Formulário -->
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        <!-- ========== CAMPOS OBRIGATÓRIOS ========== -->
+        <div class="space-y-4">
+          <h3
+            class="text-sm font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-dark-border pb-1"
+          >
+            Dados obrigatórios
+          </h3>
+
+          <!-- Nome Completo -->
+          <div>
+            <app-input
+              formControlName="fullName"
+              type="text"
+              label="Nome Completo"
+              placeholder="Seu nome completo"
+              icon="👤"
+            />
+            <app-field-error
+              [control]="registerForm.get('fullName')"
+              fieldName="Nome completo"
+              [customMessages]="{
+                required: 'Nome completo é obrigatório',
+                minlength: 'Nome deve ter no mínimo 3 caracteres',
+              }"
+            />
+          </div>
+
+          <!-- Email -->
+          <div>
+            <app-input
+              formControlName="email"
+              type="email"
+              label="Email"
+              placeholder="seu@email.com"
+              icon="📧"
+            />
+            <app-field-error
+              [control]="registerForm.get('email')"
+              fieldName="Email"
+              [customMessages]="{
+                required: 'Email é obrigatório',
+                email: 'Digite um email válido',
+                conflict: 'Este email já está em uso',
+              }"
+            />
+          </div>
+
+          <!-- Username -->
+          <div>
+            <app-input
+              formControlName="username"
+              type="text"
+              label="Nome de Usuário"
+              placeholder="usuario123"
+              icon="🔤"
+            />
+            <app-field-error
+              [control]="registerForm.get('username')"
+              fieldName="Usuário"
+              [customMessages]="{
+                required: 'Nome de usuário é obrigatório',
+                minlength: 'Mínimo de 3 caracteres',
+                pattern: 'Use apenas letras, números e _',
+                conflict: 'Este nome de usuário já está em uso',
+              }"
+            />
+          </div>
+
+          <!-- Senha -->
+          <div>
+            <app-input
+              formControlName="password"
+              type="password"
+              label="Senha"
+              placeholder="********"
+              icon="🔒"
+            />
+            <app-field-error
+              [control]="registerForm.get('password')"
+              fieldName="Senha"
+              [customMessages]="{
+                required: 'Senha é obrigatória',
+                minlength: 'Mínimo de 6 caracteres',
+              }"
+            />
+          </div>
+
+          <!-- Confirmar Senha -->
+          <div>
+            <app-input
+              formControlName="confirmPassword"
+              type="password"
+              label="Confirmar Senha"
+              placeholder="********"
+              icon="🔒"
+            />
+            <app-field-error
+              [control]="registerForm.get('confirmPassword')"
+              fieldName="Confirmação de senha"
+              [customMessages]="{
+                required: 'Confirme sua senha',
+                passwordMismatch: 'As senhas não coincidem',
+              }"
+            />
+          </div>
+
+          <!-- Gênero (obrigatório) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Gênero <span class="text-red-500">*</span>
+            </label>
+            <select
+              title="Selecione o gênero"
+              formControlName="gender"
+              class="w-full rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              [class.border-red-500]="
+                registerForm.get('gender')?.invalid && registerForm.get('gender')?.touched
+              "
+            >
+              <option value="">Selecione...</option>
+              <option value="MALE">Masculino</option>
+              <option value="FEMALE">Feminino</option>
+              <option value="OTHER">Outro</option>
+            </select>
+            <app-field-error
+              [control]="registerForm.get('gender')"
+              fieldName="Gênero"
+              [customMessages]="{ required: 'Selecione uma opção de gênero' }"
+            />
+          </div>
+
+          <!-- Nível de Atividade (obrigatório) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Nível de Atividade <span class="text-red-500">*</span>
+            </label>
+            <select
+              title="Selecione o nível de atividade física"
+              formControlName="activityLevel"
+              class="w-full rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              [class.border-red-500]="
+                registerForm.get('activityLevel')?.invalid &&
+                registerForm.get('activityLevel')?.touched
+              "
+            >
+              <option value="">Selecione...</option>
+              <option value="SEDENTARY">🪑 Sedentário</option>
+              <option value="LIGHTLY_ACTIVE">🚶 Levemente ativo</option>
+              <option value="MODERATELY_ACTIVE">🏃 Moderadamente ativo</option>
+              <option value="VERY_ACTIVE">💪 Muito ativo</option>
+              <option value="EXTRA_ACTIVE">⚡ Extra ativo</option>
+            </select>
+            <app-field-error
+              [control]="registerForm.get('activityLevel')"
+              fieldName="Nível de atividade"
+              [customMessages]="{ required: 'Selecione seu nível de atividade' }"
+            />
+          </div>
+        </div>
+
+        <!-- Campos opcionais (expandíveis) -->
+        <div class="pt-2">
+          <button
+            type="button"
+            (click)="showOptional = !showOptional"
+            class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1"
+          >
+            {{ showOptional ? '▼' : '▶' }} Dados adicionais (opcional)
+          </button>
+        </div>
+
+        @if (showOptional) {
+          <div class="space-y-4 pt-2 border-t border-gray-100 dark:border-dark-border">
+            <!-- Data de Nascimento -->
+            <div>
+              <app-input
+                formControlName="birthDate"
+                type="date"
+                label="Data de Nascimento"
+                icon="📅"
+              />
+              <app-field-error
+                [control]="registerForm.get('birthDate')"
+                fieldName="Data de nascimento"
+              />
+            </div>
+
+            <!-- Altura e Peso -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <app-input
+                  formControlName="height"
+                  type="number"
+                  label="Altura (cm)"
+                  placeholder="175"
+                  icon="📏"
+                />
+                <app-field-error
+                  [control]="registerForm.get('height')"
+                  fieldName="Altura"
+                  [customMessages]="{ min: 'Mínimo 100cm', max: 'Máximo 250cm' }"
+                />
+              </div>
+              <div>
+                <app-input
+                  formControlName="weight"
+                  type="number"
+                  label="Peso (kg)"
+                  placeholder="70.5"
+                  icon="⚖️"
+                />
+                <app-field-error
+                  [control]="registerForm.get('weight')"
+                  fieldName="Peso"
+                  [customMessages]="{ min: 'Mínimo 20kg', max: 'Máximo 300kg' }"
+                />
+              </div>
+            </div>
+
+            <!-- Metas Diárias (opcionais) -->
+            <div class="pt-2">
+              <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">
+                Metas diárias (opcional)
+              </h4>
+              <div class="grid grid-cols-2 gap-3">
+                <app-input
+                  formControlName="dailyCalorieGoal"
+                  type="number"
+                  label="Calorias (kcal)"
+                  placeholder="2000"
+                  icon="🔥"
+                />
+                <app-input
+                  formControlName="proteinGoal"
+                  type="number"
+                  label="Proteína (g)"
+                  placeholder="150"
+                  icon="🥩"
+                />
+                <app-input
+                  formControlName="carbGoal"
+                  type="number"
+                  label="Carboidratos (g)"
+                  placeholder="250"
+                  icon="🍚"
+                />
+                <app-input
+                  formControlName="fatGoal"
+                  type="number"
+                  label="Gorduras (g)"
+                  placeholder="60"
+                  icon="🫒"
+                />
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Termos e Condições -->
+        <div class="flex items-start gap-2">
+          <input
+            title="Aceitar condições"
+            type="checkbox"
+            formControlName="acceptTerms"
+            class="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          />
+          <label class="text-sm text-gray-600 dark:text-gray-400">
+            Eu li e aceito os
+            <a href="#" class="text-blue-600 dark:text-blue-400 hover:underline">Termos de Uso</a>
+            e
+            <a href="#" class="text-blue-600 dark:text-blue-400 hover:underline"
+              >Política de Privacidade</a
+            >
+            <span class="text-red-500">*</span>
+          </label>
+        </div>
+        <app-field-error
+          [control]="registerForm.get('acceptTerms')"
+          fieldName="Aceitação dos termos"
+          [customMessages]="{ required: 'Você deve aceitar os termos para continuar' }"
+        />
+
+        <!-- Loading ou Botão -->
+        @if (loadingService.isLoading()) {
+          <div class="flex justify-center py-3">
+            <div
+              class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"
+            ></div>
+          </div>
+        } @else {
+          <form-submit-btn [disabled]="registerForm.invalid"> Criar Conta </form-submit-btn>
+        }
+
+        <!-- Link para Login -->
+        <div class="text-center text-sm mt-4">
+          <span class="text-gray-600 dark:text-gray-400">Já tem uma conta?</span>
+          <a
+            routerLink="/login"
+            class="ml-1 font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300 transition"
+          >
+            Fazer login
+          </a>
+        </div>
+      </form>
+    </app-card>
+  </div>
+</div>

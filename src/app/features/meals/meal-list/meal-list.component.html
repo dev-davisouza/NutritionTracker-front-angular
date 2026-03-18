@@ -1,0 +1,157 @@
+<div class="min-h-screen bg-light-bg dark:bg-dark-bg transition-colors">
+    <!-- Header -->
+    <div class="bg-white dark:bg-dark-card border-b border-gray-200 dark:border-dark-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-3">🍽️ Refeições</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">
+            Registre e acompanhe suas refeições diárias
+            </p>
+        </div>
+
+        <std-button routerLink="/meals/new" color="blue" size="md">
+            + Nova Refeição
+        </std-button>
+        </div>
+    </div>
+    </div>
+
+    <!-- Conteúdo -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Filtro por data -->
+    <div class="mb-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="flex items-center gap-2">
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Data:</span>
+        <input
+            type="date"
+            [(ngModel)]="selectedDate"
+            (change)="loadMeals()"
+            class="rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        />
+        </div>
+
+        <div class="flex items-center gap-2">
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Filtrar:</span>
+        <select
+            [(ngModel)]="selectedType"
+            (change)="filterByType()"
+            class="rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        >
+            <option value="">Todos os tipos</option>
+            <option value="BREAKFAST">🌅 Café da Manhã</option>
+            <option value="LUNCH">☀️ Almoço</option>
+            <option value="DINNER">🌙 Jantar</option>
+            <option value="SNACK">🍎 Lanche</option>
+            <option value="PRE_WORKOUT">💪 Pré-Treino</option>
+            <option value="POST_WORKOUT">🏋️ Pós-Treino</option>
+        </select>
+        </div>
+    </div>
+
+    <!-- Estado de loading -->
+    @if (loadingService.isLoading()) {
+        <div class="flex justify-center items-center py-16">
+        <div
+            class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400"
+        ></div>
+        </div>
+    } @else {
+        <!-- Lista de refeições agrupadas por tipo -->
+        <div class="space-y-10">
+        @for (type of mealTypes; track type) {
+            @if (getMealsByType(type).length > 0) {
+            <div>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-5">
+                {{ getTypeLabel(type) }}
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                @for (meal of getMealsByType(type); track meal.id) {
+                    <div
+                    class="bg-white dark:bg-dark-card rounded-lg shadow-md p-5 border border-gray-100 dark:border-dark-border hover:shadow-lg transition-all duration-200"
+                    >
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                            {{ meal.name }}
+                        </h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {{ meal.consumedAt | date: 'HH:mm' }}
+                        </p>
+                        </div>
+                        <span
+                        class="text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2.5 py-1 rounded-full"
+                        >
+                        {{ meal.totalCalories || 0 }} kcal
+                        </span>
+                    </div>
+
+                    @if (meal.description) {
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        {{ meal.description }}
+                        </p>
+                    }
+
+                    @if (meal.mealItems && meal.mealItems.length > 0) {
+                        <div class="space-y-2 mb-4">
+                        @for (item of meal.mealItems.slice(0, 3); track item.id) {
+                            <div class="flex justify-between text-sm">
+                            <span class="text-gray-600 dark:text-gray-400">
+                                {{ item.food.name }}
+                            </span>
+                            <span class="text-gray-900 dark:text-white font-medium">
+                                {{ item.quantity }}g
+                            </span>
+                            </div>
+                        }
+                        @if (meal.mealItems.length > 3) {
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            +{{ meal.mealItems.length - 3 }} itens
+                            </p>
+                        }
+                        </div>
+                    }
+
+                    <div
+                        class="flex justify-end gap-3 mt-4 pt-4 border-t border-gray-100 dark:border-dark-border"
+                    >
+                        <button
+                        [routerLink]="['/meals', meal.id, 'edit']"
+                        class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
+                        >
+                        Editar
+                        </button>
+                        <span class="text-gray-300 dark:text-gray-600">|</span>
+                        <button
+                        (click)="deleteMeal(meal)"
+                        class="text-sm text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 transition-colors"
+                        >
+                        Excluir
+                        </button>
+                    </div>
+                    </div>
+                }
+                </div>
+            </div>
+            }
+        }
+
+        @if (meals.length === 0) {
+            <div class="text-center py-16">
+            <div class="text-6xl mb-4">🍽️</div>
+            <p class="text-gray-500 dark:text-gray-400 text-lg mb-3">
+                Nenhuma refeição encontrada para esta data
+            </p>
+            <p class="text-gray-400 dark:text-gray-500 text-sm mb-6">
+                Que tal registrar sua primeira refeição do dia?
+            </p>
+            <std-button routerLink="/meals/new" color="blue" size="md">
+                Registrar refeição
+            </std-button>
+            </div>
+        }
+        </div>
+    }
+    </div>
+</div>

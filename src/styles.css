@@ -1,0 +1,66 @@
+/* src/styles.css */
+@import 'tailwindcss';
+@source "./**/*.{html,ts}";
+
+/* Configurar dark mode no Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* DaisyUI plugin (opcional, pode remover se não usar) */
+/* @plugin "daisyui" {
+  themes: light, dark;
+} */
+
+/* Suas cores personalizadas */
+@theme {
+  --color-dark-bg: #0f0f0f;
+  --color-dark-card: #1a1a1a;
+  --color-dark-card-light: #2a2a2a;
+  --color-dark-text: #ffffff;
+  --color-dark-text-muted: #b0b0b0;
+  --color-dark-border: #333333;
+  --color-dark-hover: #252525;
+
+  --color-light-bg: #f5f7fa;
+  --color-light-card: #ffffff;
+  --color-light-text: #0f172a;
+  --color-light-text-muted: #475569;
+  --color-light-border: #e2e8f0;
+  --color-light-hover: #f8fafc;
+}
+
+/* Transição suave para mudança de tema */
+* {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Ajuste para compensar a topbar fixa */
+.has-topbar {
+  padding-top: 4rem; /* 64px - altura da topbar */
+}
+
+/* Estilos base dark mode */
+.dark {
+  color-scheme: dark;
+}
+
+/* Custom scrollbar para dark mode */
+.dark ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #2d2d2d;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #4d4d4d;
+  border-radius: 5px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #5d5d5d;
+}

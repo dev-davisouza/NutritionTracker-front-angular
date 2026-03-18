@@ -1,0 +1,167 @@
+<div class="min-h-screen bg-light-bg dark:bg-dark-bg transition-colors">
+    <!-- Header -->
+    <div class="bg-white dark:bg-dark-card border-b border-gray-200 dark:border-dark-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex items-center gap-4">
+        <a
+            routerLink="/meals"
+            class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+        >
+            ← Voltar
+        </a>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            {{ isEditing ? 'Editar' : 'Nova' }} Refeição
+        </h1>
+        </div>
+    </div>
+    </div>
+
+    <!-- Conteúdo -->
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <app-card [showHeader]="false">
+        <form [formGroup]="mealForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        <!-- Nome da refeição -->
+        <app-input
+            formControlName="name"
+            type="text"
+            label="Nome da Refeição"
+            placeholder="Ex: Café da manhã pós-treino"
+            icon="🍽️"
+            [errorMessage]="getErrorMessage('name')"
+        />
+
+        <!-- Descrição -->
+        <app-input
+            formControlName="description"
+            type="text"
+            label="Descrição (opcional)"
+            placeholder="Descreva sua refeição..."
+            icon="📝"
+        />
+
+        <!-- Tipo e Data/Hora -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Tipo de Refeição
+            </label>
+            <select
+                formControlName="type"
+                class="w-full rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-4 py-3"
+            >
+                <option value="BREAKFAST">🌅 Café da Manhã</option>
+                <option value="LUNCH">☀️ Almoço</option>
+                <option value="DINNER">🌙 Jantar</option>
+                <option value="SNACK">🍎 Lanche</option>
+                <option value="PRE_WORKOUT">💪 Pré-Treino</option>
+                <option value="POST_WORKOUT">🏋️ Pós-Treino</option>
+            </select>
+            </div>
+
+            <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Data e Hora
+            </label>
+            <input
+                type="datetime-local"
+                formControlName="consumedAt"
+                class="w-full rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-4 py-3"
+            />
+            </div>
+        </div>
+
+        <!-- Itens da refeição -->
+        <div class="pt-4">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            Alimentos Consumidos
+            </h3>
+
+            <div formArrayName="items" class="space-y-3">
+            @for (item of items.controls; track $index) {
+                <div [formGroupName]="$index" class="flex gap-3 items-start">
+                <select
+                    formControlName="foodId"
+                    class="flex-1 rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-3 py-2"
+                >
+                    <option value="">Selecione um alimento...</option>
+                    @for (food of foods; track food.id) {
+                    <option [value]="food.id">
+                        {{ food.name }} ({{ food.kcal }} kcal/100g)
+                        {{ isAdminFood(food) ? '👑' : '' }}
+                    </option>
+                    }
+                </select>
+
+                <div class="w-32">
+                    <input
+                    type="number"
+                    formControlName="quantity"
+                    placeholder="gramas"
+                    class="w-full rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white px-3 py-2"
+                    />
+                </div>
+
+                <button
+                    type="button"
+                    (click)="removeItem($index)"
+                    class="text-red-500 hover:text-red-700 px-2 py-2"
+                >
+                    ✕
+                </button>
+                </div>
+            }
+            </div>
+
+            <std-button type="button" color="gray" size="sm" (click)="addItem()" class="mt-3">
+            + Adicionar Alimento
+            </std-button>
+        </div>
+
+        <!-- Resumo nutricional -->
+        @if (items.length > 0) {
+            <div class="bg-gray-50 dark:bg-dark-hover rounded-lg p-4">
+            <h4 class="font-medium text-gray-900 dark:text-white mb-2">Resumo Nutricional</h4>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                <div>
+                <span class="text-gray-500 dark:text-gray-400">Calorias:</span>
+                <span class="ml-1 font-semibold text-gray-900 dark:text-white">
+                    {{ calculateTotalCalories() }} kcal
+                </span>
+                </div>
+                <div>
+                <span class="text-gray-500 dark:text-gray-400">Proteínas:</span>
+                <span class="ml-1 font-semibold text-gray-900 dark:text-white">
+                    {{ calculateTotalProtein() }}g
+                </span>
+                </div>
+                <div>
+                <span class="text-gray-500 dark:text-gray-400">Carbs:</span>
+                <span class="ml-1 font-semibold text-gray-900 dark:text-white">
+                    {{ calculateTotalCarbs() }}g
+                </span>
+                </div>
+                <div>
+                <span class="text-gray-500 dark:text-gray-400">Gorduras:</span>
+                <span class="ml-1 font-semibold text-gray-900 dark:text-white">
+                    {{ calculateTotalFat() }}g
+                </span>
+                </div>
+            </div>
+            </div>
+        }
+
+        <!-- Botões de ação -->
+        <div class="flex gap-3 pt-4">
+            <form-submit-btn
+            [disabled]="mealForm.invalid || loadingService.isLoading()"
+            [fullWidth]="false"
+            >
+            {{ isEditing ? 'Atualizar' : 'Salvar' }}
+            </form-submit-btn>
+
+            <std-button routerLink="/meals" color="gray" variant="outline"> Cancelar </std-button>
+        </div>
+        </form>
+    </app-card>
+    </div>
+</div>

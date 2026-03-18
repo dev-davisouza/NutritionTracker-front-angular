@@ -1,0 +1,270 @@
+<!-- src/app/features/dashboard/dashboard.component.html -->
+<div class="min-h-screen bg-light-bg dark:bg-dark-bg transition-colors">
+  <!-- Conteúdo principal -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-10">
+    @if (loadingService.isLoading()) {
+      <div class="flex justify-center items-center py-16">
+        <div
+          class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400"
+        ></div>
+      </div>
+    } @else {
+      <!-- Título com saudação personalizada -->
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          🍎 Olá, {{ user?.fullName || 'Visitante' }}!
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-1">
+          @if (isAuthenticated) {
+            Aqui está seu resumo de hoje, {{ getTimeGreeting() }}.
+          } @else {
+            Faça login para acompanhar seu progresso personalizado.
+          }
+        </p>
+      </div>
+
+      @if (isAuthenticated) {
+        <!-- ========== CARDS PRINCIPAIS ========== -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Card 1 - Refeições Hoje -->
+          <div
+            class="bg-white dark:bg-dark-card rounded-xl shadow-md p-6 border border-gray-100 dark:border-dark-border hover:shadow-xl transition"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Refeições Hoje</h3>
+              <span class="text-2xl">🍽️</span>
+            </div>
+
+            @if (isLoadingMeals) {
+              <!-- Skeleton loader para refeições -->
+              <div class="animate-pulse">
+                <div class="h-10 w-16 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                <div class="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
+              </div>
+            } @else {
+              <p class="text-4xl font-bold text-blue-600 dark:text-blue-400">
+                {{ todayMealsCount }}
+              </p>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 flex items-center gap-1">
+                <span class="text-green-500">📊</span> {{ todayTotalCalories }} kcal consumidas
+              </p>
+            }
+          </div>
+
+          <!-- Card 2 - Progresso Calórico -->
+          <div
+            class="bg-white dark:bg-dark-card rounded-xl shadow-md p-6 border border-gray-100 dark:border-dark-border hover:shadow-xl transition"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-300">
+                Progresso Diário
+              </h3>
+              <span class="text-2xl">🔥</span>
+            </div>
+
+            @if (isLoadingMeals) {
+              <!-- Skeleton loader para calorias -->
+              <div class="animate-pulse">
+                <div class="h-10 w-20 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                <div class="h-4 w-32 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                <div class="h-2 w-full bg-gray-200 dark:bg-gray-700 rounded"></div>
+              </div>
+            } @else {
+              <p class="text-4xl font-bold text-green-600 dark:text-green-400">
+                {{ todayTotalCalories }}
+              </p>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                Meta: {{ user?.dailyCalorieGoal || 2000 }} kcal
+              </p>
+              <div class="progress-bar-bg">
+                <div class="progress-bar" [style.width.%]="calorieProgress"></div>
+              </div>
+            }
+          </div>
+
+          <!-- Card 3 - Peso Atual -->
+          <div
+            class="bg-white dark:bg-dark-card rounded-xl shadow-md p-6 border border-gray-100 dark:border-dark-border hover:shadow-xl transition"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Peso Atual</h3>
+              <span class="text-2xl">⚖️</span>
+            </div>
+
+            @if (isLoadingWeight) {
+              <!-- Skeleton loader para peso -->
+              <div class="animate-pulse">
+                <div class="h-10 w-20 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                <div class="h-4 w-32 bg-gray-200 dark:bg-gray-700 rounded"></div>
+              </div>
+            } @else {
+              <p class="text-4xl font-bold text-purple-600 dark:text-purple-400">
+                {{ latestWeight || '---' }} kg
+              </p>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                @if (weightChange !== 0) {
+                  <span
+                    [class.weight-negative]="weightChange < 0"
+                    [class.weight-positive]="weightChange > 0"
+                  >
+                    {{ weightChange > 0 ? '▲' : '▼' }} {{ Math.abs(weightChange) }} kg
+                  </span>
+                  desde o último registro
+                } @else {
+                  Último registro: {{ lastLogDate || 'sem dados' }}
+                }
+              </p>
+            }
+          </div>
+        </div>
+
+        <!-- ========== REFEIÇÕES DO DIA ========== -->
+        <div class="mt-12">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Refeições de Hoje</h2>
+            <std-button routerLink="/meals/new" color="blue" size="sm">
+              + Nova Refeição
+            </std-button>
+          </div>
+
+          @if (isLoadingMeals) {
+            <!-- Skeleton loader para lista de refeições -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              @for (i of mealSkeletonArray; track i) {
+                <div class="meal-skeleton">
+                  <div class="flex items-center gap-3 mb-3">
+                    <div class="meal-skeleton-icon"></div>
+                    <div class="flex-1">
+                      <div class="meal-skeleton-line meal-skeleton-line-md w-24 mb-2"></div>
+                      <div class="meal-skeleton-line meal-skeleton-line-sm w-16"></div>
+                    </div>
+                  </div>
+                  <div class="meal-skeleton-line meal-skeleton-line-sm w-full mb-2"></div>
+                  <div class="meal-skeleton-line meal-skeleton-line-sm w-3/4 mb-3"></div>
+                  <div class="flex justify-between items-center">
+                    <div class="meal-skeleton-line meal-skeleton-line-md w-16"></div>
+                    <div class="meal-skeleton-line meal-skeleton-line-md w-12"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else if (todayMeals.length > 0) {
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              @for (meal of todayMeals; track meal.id) {
+                <div
+                  class="bg-white dark:bg-dark-card rounded-xl shadow p-5 border border-gray-100 dark:border-dark-border hover:shadow-lg transition"
+                >
+                  <div class="flex items-center gap-3 mb-3">
+                    <div
+                      class="w-10 h-10 rounded-full flex items-center justify-center text-xl"
+                      [class]="getMealIconClass(meal.type)"
+                    >
+                      {{ getMealIcon(meal.type) }}
+                    </div>
+                    <div>
+                      <h3 class="font-semibold text-gray-900 dark:text-white">
+                        {{ meal.name }}
+                      </h3>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ meal.consumedAt | date: 'HH:mm' }}
+                      </p>
+                    </div>
+                  </div>
+                  <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                    {{ getMealDescription(meal) }}
+                  </p>
+                  <div class="mt-3 flex justify-between items-center">
+                    <span class="text-xs font-medium text-blue-600 dark:text-blue-400">
+                      {{ meal.totalCalories || 0 }} kcal
+                    </span>
+                    <a
+                      [routerLink]="['/meals', meal.id, 'edit']"
+                      class="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                    >
+                      Editar →
+                    </a>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div
+              class="text-center py-12 bg-white dark:bg-dark-card rounded-xl border border-gray-100 dark:border-dark-border"
+            >
+              <div class="text-6xl mb-4">🍽️</div>
+              <p class="text-gray-500 dark:text-gray-400 text-lg mb-3">
+                Nenhuma refeição registrada hoje
+              </p>
+              <p class="text-gray-400 dark:text-gray-500 text-sm mb-6">
+                Que tal registrar sua primeira refeição do dia?
+              </p>
+              <std-button routerLink="/meals/new" color="blue" size="md">
+                Registrar refeição
+              </std-button>
+            </div>
+          }
+        </div>
+
+        <!-- ========== GRÁFICO DE EVOLUÇÃO DO PESO ========== -->
+        @if (!isLoadingWeight && weeklyLogs.length > 0) {
+          <div class="mt-12">
+            <app-weight-chart
+              [data]="weeklyLogs"
+              title="Evolução do Peso - Últimos 7 dias"
+              [showPeriodSelector]="false"
+              [showStats]="true"
+              [showAllOption]="false"
+              [showAddButton]="false"
+              [showCalories]="false"
+              [height]="256"
+              [isLoading]="isLoadingWeight"
+              emptyMessage="Nenhum registro de peso na última semana"
+              (periodChange)="onChartPeriodChange($event)"
+            />
+          </div>
+        }
+
+        <!-- Skeleton loader para o gráfico -->
+        @if (isLoadingWeight) {
+          <div class="mt-12">
+            <div
+              class="bg-white dark:bg-dark-card rounded-xl shadow-md p-6 border border-gray-100 dark:border-dark-border"
+            >
+              <div class="h-6 w-48 bg-gray-200 dark:bg-gray-700 rounded mb-6 animate-pulse"></div>
+              <div class="h-64 flex items-end justify-between gap-2">
+                @for (i of skeletonArray; track i) {
+                  <div class="flex-1 flex flex-col items-center">
+                    <div class="skeleton-bar" [class]="'skeleton-bar-' + i"></div>
+                    <div class="h-3 w-8 bg-gray-200 dark:bg-gray-700 rounded mt-2"></div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Cards de estatísticas (já estão dentro do componente, mas mantemos para compatibilidade) -->
+        @if (!isLoadingWeight && weeklyLogs.length > 0) {
+          <!-- Estatísticas já são mostradas dentro do componente, não precisamos duplicar -->
+        }
+      } @else {
+        <!-- Home mockada para não logados -->
+        <div class="text-center py-16">
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+            Acompanhe sua jornada de saúde
+          </h2>
+          <p class="text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto">
+            Faça login para acessar seu dashboard personalizado e começar a monitorar suas refeições
+            e progresso.
+          </p>
+          <div class="flex gap-4 justify-center">
+            <std-button routerLink="/login" color="blue" size="lg"> Entrar </std-button>
+            <std-button routerLink="/register" color="gray" variant="outline" size="lg">
+              Criar conta
+            </std-button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>
